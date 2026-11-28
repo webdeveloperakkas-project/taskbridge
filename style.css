@@ -1143,6 +1143,110 @@ button:focus-visible {
 }
 
 
+
+
+/* ---------- PAIDWORKERS COLORFUL COMPACT CATEGORY TILES ---------- */
+/* Keep category tiles in a compact grid, including small mobile screens. */
+.categories-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+}
+
+.category-card {
+    min-width: 0;
+    min-height: 104px !important;
+    padding: 12px 7px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    text-align: center !important;
+    border-radius: 14px !important;
+}
+
+.category-icon {
+    width: 44px !important;
+    height: 44px !important;
+    flex: 0 0 44px;
+    border-radius: 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 5px 12px rgba(20, 35, 55, 0.10);
+}
+
+.category-icon svg {
+    display: block;
+    width: 23px;
+    height: 23px;
+}
+
+/* Individual colorful icon treatments */
+.category-card:nth-child(1) .category-icon {
+    color: #1877F2;
+    background: linear-gradient(145deg, #E5F0FF, #C9E0FF);
+}
+.category-card:nth-child(2) .category-icon {
+    color: #A855F7;
+    background: linear-gradient(145deg, #F4E8FF, #E5CEFF);
+}
+.category-card:nth-child(3) .category-icon {
+    color: #D97706;
+    background: linear-gradient(145deg, #FFF2D6, #FFE0A3);
+}
+.category-card:nth-child(4) .category-icon {
+    color: #0D9488;
+    background: linear-gradient(145deg, #DDFBF5, #B7F0E4);
+}
+.category-card:nth-child(5) .category-icon {
+    color: #2563EB;
+    background: linear-gradient(145deg, #E4EDFF, #C9D9FF);
+}
+.category-card:nth-child(6) .category-icon {
+    color: #E04F8B;
+    background: linear-gradient(145deg, #FFE7F0, #FFC9DD);
+}
+
+.category-card:hover,
+.category-card:focus-visible,
+.category-card.is-selected {
+    transform: translateY(-4px);
+}
+
+.category-card:hover .category-icon,
+.category-card:focus-visible .category-icon,
+.category-card.is-selected .category-icon {
+    filter: saturate(1.12);
+}
+
+@media (max-width: 480px) {
+    .categories-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .category-card {
+        min-height: 94px !important;
+        padding: 9px 4px !important;
+        align-items: center !important;
+    }
+    .category-icon {
+        width: 40px !important;
+        height: 40px !important;
+        flex-basis: 40px;
+    }
+    .category-icon svg {
+        width: 21px;
+        height: 21px;
+    }
+    .category-name {
+        font-size: 10px !important;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+}
+
 /* ---------- PAIDWORKERS CENTERED HERO BANNER ---------- */
 
 .hero-section {
