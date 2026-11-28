@@ -1314,3 +1314,82 @@ button:focus-visible {
         width: 100%;
     }
 }
+
+
+/* ---------- HOW PAIDWORKERS WORKS: IMAGE + CONTENT LAYOUT ---------- */
+.how-it-works-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(28px, 4vw, 58px);
+}
+
+.how-it-works-image-placeholder {
+    width: 100%;
+    min-height: 410px;
+    background: #ffffff;
+    border: 1px solid #edf0f3;
+    border-radius: 22px;
+    box-shadow: 0 12px 34px rgba(25, 45, 65, 0.07);
+}
+
+.how-it-works-content {
+    min-width: 0;
+}
+
+.how-it-works-content .section-heading {
+    margin-bottom: 22px;
+    text-align: left;
+}
+
+.how-it-works-content .steps-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.how-it-works-content .step-card {
+    padding: 17px 20px;
+    border-radius: 13px;
+    box-shadow: 0 4px 14px rgba(25, 45, 65, 0.045);
+}
+
+.how-it-works-content .step-card h3 {
+    margin: 0 0 5px;
+    font-size: 16px;
+}
+
+.how-it-works-content .step-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.how-it-works-content .step-number {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .how-it-works-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .how-it-works-image-placeholder {
+        min-height: 240px;
+        border-radius: 17px;
+    }
+
+    .how-it-works-content .section-heading {
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .how-it-works-image-placeholder {
+        min-height: 205px;
+    }
+
+    .how-it-works-content .step-card {
+        padding: 15px 16px;
+    }
+}
