@@ -121,6 +121,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             title: "Job Submissions",
             subtitle: "Monitor worker submissions."
         },
+        jobSettingsPanel: { title: "Job Settings", subtitle: "Create job titles and manage minimum rewards." },
 
         depositsPanel: {
             title: "Deposit Management",
@@ -2883,6 +2884,27 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     });
 
+
+    /* JOB SETTINGS MANAGEMENT */
+    let jobTemplateRows = [];
+    function escapeJobTemplate(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+    async function loadJobSettings(){
+        const categorySelect=$("#jobTemplateCategory"),body=$("#jobTemplatesTable");if(!categorySelect||!body)return;
+        const [{data:cats,error:ce},{data:rows,error:re}]=await Promise.all([
+            supabaseClient.from("job_categories").select("id,name").order("display_order"),
+            supabaseClient.from("job_templates").select("*").order("display_order").order("title")
+        ]);
+        if(ce)throw ce;if(re)throw re;jobTemplateRows=rows||[];
+        categorySelect.replaceChildren(new Option("Select category",""));(cats||[]).forEach(x=>categorySelect.add(new Option(x.name,x.id)));
+        const names=new Map((cats||[]).map(x=>[x.id,x.name]));body.replaceChildren();
+        if(!jobTemplateRows.length){body.innerHTML='<tr><td colspan="7" class="empty-state">No job titles configured yet.</td></tr>';return;}
+        jobTemplateRows.forEach(x=>{const tr=document.createElement("tr");tr.innerHTML=`<td><strong>${escapeJobTemplate(x.title)}</strong></td><td>${escapeJobTemplate(names.get(x.category_id)||"—")}</td><td>$${Number(x.minimum_reward_usd).toFixed(2)}</td><td>৳${Number(x.minimum_reward_bdt).toFixed(2)}</td><td>${x.duration_minutes} min</td><td>${x.is_active?"Active":"Inactive"}</td><td><div class="job-template-table-actions"><button data-edit-template="${x.id}" type="button">Edit</button><button class="delete-template" data-toggle-template="${x.id}" type="button">${x.is_active?"Deactivate":"Activate"}</button></div></td>`;body.appendChild(tr);});
+    }
+    function resetJobTemplateForm(){const f=$("#jobTemplateForm");if(!f)return;f.reset();$("#jobTemplateId").value="";$("#jobTemplateDuration").value="5";$("#jobTemplateActive").checked=true;$("#jobTemplateFormTitle").textContent="Add New Job";$("#saveJobTemplate").textContent="Save Job";$("#cancelJobTemplateEdit").hidden=true;}
+    $("#jobTemplateForm")?.addEventListener("submit",async e=>{e.preventDefault();const id=$("#jobTemplateId").value,p={category_id:$("#jobTemplateCategory").value,title:$("#jobTemplateTitle").value.trim(),minimum_reward_usd:Number($("#jobTemplateUsd").value),minimum_reward_bdt:Number($("#jobTemplateBdt").value),duration_minutes:Number($("#jobTemplateDuration").value),is_active:$("#jobTemplateActive").checked};if(!p.category_id||!p.title||p.minimum_reward_usd<=0||p.minimum_reward_bdt<=0||!Number.isInteger(p.duration_minutes)||p.duration_minutes<1){showToast("Please enter valid job settings.");return;}const b=$("#saveJobTemplate");b.disabled=true;try{const q=id?supabaseClient.from("job_templates").update(p).eq("id",id):supabaseClient.from("job_templates").insert(p);const {error}=await q;if(error)throw error;showToast(id?"Job updated.":"Job added.");resetJobTemplateForm();await loadJobSettings();}catch(err){showToast(err.message||"Could not save job.");}finally{b.disabled=false;}});
+    $("#jobTemplatesTable")?.addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-template]"),toggle=e.target.closest("[data-toggle-template]");if(edit){const x=jobTemplateRows.find(y=>y.id===edit.dataset.editTemplate);if(!x)return;$("#jobTemplateId").value=x.id;$("#jobTemplateCategory").value=x.category_id;$("#jobTemplateTitle").value=x.title;$("#jobTemplateUsd").value=x.minimum_reward_usd;$("#jobTemplateBdt").value=x.minimum_reward_bdt;$("#jobTemplateDuration").value=x.duration_minutes;$("#jobTemplateActive").checked=x.is_active;$("#jobTemplateFormTitle").textContent="Edit Job Settings";$("#saveJobTemplate").textContent="Update Job";$("#cancelJobTemplateEdit").hidden=false;$("#jobTemplateForm").scrollIntoView({behavior:"smooth"});}else if(toggle){const x=jobTemplateRows.find(y=>y.id===toggle.dataset.toggleTemplate);if(!x)return;const {error}=await supabaseClient.from("job_templates").update({is_active:!x.is_active}).eq("id",x.id);if(error){showToast(error.message);return;}await loadJobSettings();showToast("Job status updated.");}});
+    $("#cancelJobTemplateEdit")?.addEventListener("click",resetJobTemplateForm);
+    $("#refreshJobTemplates")?.addEventListener("click",()=>loadJobSettings().catch(e=>showToast(e.message)));
 
     /* =====================================
        INITIAL ADMIN STARTUP
