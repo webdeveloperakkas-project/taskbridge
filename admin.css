@@ -1375,3 +1375,14 @@ a {
 .kyc-document-link span{color:#b42318;font-size:11px}
 .admin-kyc-note{margin-top:14px;padding:12px;border-left:3px solid #f59e0b;background:#fffbeb;color:#854d0e;font-size:12px}
 @media(max-width:600px){.kyc-detail-grid{grid-template-columns:1fr}.kyc-document-link{align-items:flex-start;flex-direction:column}}
+
+/* Job Settings */
+.job-settings-layout{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.6fr);gap:22px;align-items:start}
+.job-template-form{display:grid;gap:10px}
+.job-template-form>label,.job-template-rate-grid label{font-size:13px;font-weight:700}
+.job-template-form input:not([type=checkbox]),.job-template-form select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #dce3ea;border-radius:8px;background:#fff;font:inherit}
+.job-template-rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.job-template-rate-grid>div{display:grid;gap:8px}
+.job-template-active{display:flex;align-items:center;gap:9px}.job-template-actions,.job-template-table-actions{display:flex;gap:8px;flex-wrap:wrap}
+.job-template-note{font-size:12px;color:#64748b}.job-template-table-actions button{border:1px solid #dbe3ea;background:#fff;border-radius:6px;padding:6px 9px;cursor:pointer}
+.job-template-table-actions .delete-template{color:#c0392b}
+@media(max-width:1050px){.job-settings-layout{grid-template-columns:1fr}}@media(max-width:600px){.job-template-rate-grid{grid-template-columns:1fr}}
