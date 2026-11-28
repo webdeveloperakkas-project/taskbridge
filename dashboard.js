@@ -1720,7 +1720,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     async function loadJobCategories() {
         const { data, error } = await supabaseClient.from("job_categories")
-            .select("id,name,slug,icon,is_active,display_order")
+            .select("id,name,slug,icon,parent_id,is_active,display_order")
             .eq("is_active", true).order("display_order", { ascending: true });
         if (error) throw error;
         categoryRows = data || [];
