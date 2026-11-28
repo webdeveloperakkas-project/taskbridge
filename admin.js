@@ -2918,6 +2918,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
         await loadAdminData();
+        await loadJobSettings();
 
         setupRealtime();
 
