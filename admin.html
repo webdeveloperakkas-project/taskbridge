@@ -125,6 +125,9 @@
                     <span class="nav-icon">☑</span>
                     <span>Job Submissions</span>
                 </a>
+                <a href="#jobSettings" class="admin-nav-link" data-panel="jobSettingsPanel">
+                    <span class="nav-icon">⚙</span><span>Job Settings</span>
+                </a>
 
 
                 <!-- FINANCE -->
@@ -846,6 +849,32 @@
                 <!-- =================================
                      DEPOSITS
                 ================================== -->
+
+                <section class="admin-panel" id="jobSettingsPanel">
+                    <div class="section-intro"><h2>Job Settings</h2><p>Create job titles and set the minimum reward buyers must offer.</p></div>
+                    <div class="job-settings-layout">
+                        <div class="admin-card">
+                            <div class="card-heading"><div><h3 id="jobTemplateFormTitle">Add New Job</h3><p>These settings control the buyer's Post a Job form.</p></div></div>
+                            <form id="jobTemplateForm" class="job-template-form">
+                                <input type="hidden" id="jobTemplateId">
+                                <label for="jobTemplateCategory">Job Category</label><select id="jobTemplateCategory" required><option value="">Loading categories...</option></select>
+                                <label for="jobTemplateTitle">Job Title</label><input id="jobTemplateTitle" type="text" maxlength="100" placeholder="e.g. Facebook Page Like" required>
+                                <div class="job-template-rate-grid">
+                                    <div><label for="jobTemplateUsd">Minimum Reward (USD)</label><input id="jobTemplateUsd" type="number" min="0.01" step="0.01" required></div>
+                                    <div><label for="jobTemplateBdt">Minimum Reward (BDT)</label><input id="jobTemplateBdt" type="number" min="0.01" step="0.01" required></div>
+                                </div>
+                                <label for="jobTemplateDuration">Suggested Task Time (minutes)</label><input id="jobTemplateDuration" type="number" min="1" step="1" value="5" required>
+                                <label class="job-template-active"><input id="jobTemplateActive" type="checkbox" checked> Active — show this job to buyers</label>
+                                <div class="job-template-actions"><button type="submit" class="primary-btn" id="saveJobTemplate">Save Job</button><button type="button" class="secondary-btn" id="cancelJobTemplateEdit" hidden>Cancel Edit</button></div>
+                                <p class="job-template-note">Buyers can increase the reward, but cannot post below the minimum.</p>
+                            </form>
+                        </div>
+                        <div class="admin-card">
+                            <div class="card-heading"><div><h3>Configured Jobs</h3><p>Manage available job titles and their minimum rewards.</p></div><button type="button" class="secondary-btn" id="refreshJobTemplates">↻ Refresh</button></div>
+                            <div class="table-responsive"><table class="admin-table"><thead><tr><th>Job Title</th><th>Category</th><th>Min USD</th><th>Min BDT</th><th>Task Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="jobTemplatesTable"><tr><td colspan="7" class="empty-state">Loading...</td></tr></tbody></table></div>
+                        </div>
+                    </div>
+                </section>
 
                 <section class="admin-panel"
                     id="depositsPanel">
