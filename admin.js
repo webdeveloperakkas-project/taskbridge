@@ -2896,7 +2896,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             supabaseClient.from("job_templates").select("*").order("display_order").order("title")
         ]);
         if(ce)throw ce;if(re)throw re;jobTemplateRows=rows||[];jobCategoryRows=cats||[];
-        categorySelect.replaceChildren(new Option("Select subcategory",""));jobCategoryRows.filter(x=>x.parent_id).forEach(x=>{const parent=jobCategoryRows.find(p=>p.id===x.parent_id);categorySelect.add(new Option((parent?parent.name+" / ":"")+x.name,x.id));});
+        categorySelect.replaceChildren(new Option("Select category or subcategory",""));jobCategoryRows.forEach(x=>{const parent=jobCategoryRows.find(p=>p.id===x.parent_id);categorySelect.add(new Option((parent?parent.name+" / ":"")+x.name,x.id));});
         const parentSelect=$("#jobCategoryParent");if(parentSelect){parentSelect.replaceChildren(new Option("Main Category (no parent)",""));jobCategoryRows.filter(x=>!x.parent_id).forEach(x=>parentSelect.add(new Option(x.name,x.id)));}
         renderJobCategories();
         const names=new Map((cats||[]).map(x=>[x.id,x.name]));body.replaceChildren();
