@@ -851,6 +851,21 @@
 
                 <section class="admin-panel" id="jobSettingsPanel">
                     <div class="section-intro"><h2>Job Settings</h2><p>Create job titles and set the minimum reward buyers must offer.</p></div>
+                    <div class="admin-card job-category-manager">
+                        <div class="card-heading"><div><h3>Category Management</h3><p>Create main categories and nested subcategories for the Post a Job form.</p></div></div>
+                        <form id="jobCategoryForm" class="job-template-form">
+                            <input type="hidden" id="jobCategoryId">
+                            <label for="jobCategoryParent">Parent Category</label>
+                            <select id="jobCategoryParent"><option value="">Main Category (no parent)</option></select>
+                            <label for="jobCategoryName">Category / Subcategory Name</label>
+                            <input id="jobCategoryName" type="text" maxlength="80" placeholder="e.g. Social Media or Facebook Tasks" required>
+                            <label for="jobCategoryIcon">Icon (optional)</label>
+                            <input id="jobCategoryIcon" type="text" maxlength="12" placeholder="e.g. 📱">
+                            <label class="job-template-active"><input id="jobCategoryActive" type="checkbox" checked> Active — show to buyers</label>
+                            <div class="job-template-actions"><button type="submit" class="primary-btn" id="saveJobCategory">Add Category</button><button type="button" class="secondary-btn" id="cancelJobCategoryEdit" hidden>Cancel</button></div>
+                        </form>
+                        <div class="table-responsive" style="margin-top:18px"><table class="admin-table"><thead><tr><th>Category</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody id="jobCategoriesTable"><tr><td colspan="4">Loading categories...</td></tr></tbody></table></div>
+                    </div>
                     <div class="job-settings-layout">
                         <div class="admin-card">
                             <div class="card-heading"><div><h3 id="jobTemplateFormTitle">Add New Job</h3><p>These settings control the buyer's Post a Job form.</p></div></div>
