@@ -32,7 +32,7 @@
     --radius-md: 16px;
     --radius-lg: 24px;
 
-    --container-width: 1180px;
+    --container-width: 1680px;
 }
 
 * {
@@ -72,7 +72,8 @@ img {
 }
 
 .container {
-    width: min(100% - 40px, var(--container-width));
+    width: calc(100% - clamp(32px, 4vw, 80px));
+    max-width: var(--container-width);
     margin: 0 auto;
 }
 
