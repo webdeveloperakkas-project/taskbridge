@@ -3036,10 +3036,10 @@ document.addEventListener("DOMContentLoaded", function () {
     async function submitNewJob() {
         const targetCountry = document.getElementById("jobTargetCountry")?.value || "Worldwide";
         const categoryId = document.getElementById("postJobCategory")?.value;
-        const title = document.getElementById("jobTitle")?.value.trim();
+        const selectedTemplate = jobTemplateRows.find(row => row.id === document.getElementById("jobTitle")?.value);
+        const title = selectedTemplate?.title || "";
         const description = document.getElementById("jobDescription")?.value.trim();
         const reward = Number(document.getElementById("workerReward")?.value);
-        const selectedTemplate = jobTemplateRows.find(row => row.id === document.getElementById("jobTitle")?.value);
         const rewardCurrency = String(walletsById.get(activeWalletId)?.currency || "USD").toUpperCase();
         const minimumReward = selectedTemplate ? Number(rewardCurrency === "BDT" ? selectedTemplate.minimum_reward_bdt : selectedTemplate.minimum_reward_usd) : 0;
         const slots = Number.parseInt(document.getElementById("workersRequired")?.value, 10);
