@@ -1730,18 +1730,30 @@ document.addEventListener("DOMContentLoaded", function () {
         if (templatesError) throw templatesError;
         jobTemplateRows = templates || [];
         const select = document.getElementById("postJobCategory");
+        const subcategorySelect = document.getElementById("postJobSubcategory");
         if (select) {
             select.replaceChildren(new Option("Select Category", ""));
-            categoryRows.forEach(row => select.add(new Option(row.name, row.id)));
-            select.addEventListener("change", updateJobTitleOptions);
+            categoryRows.filter(row => !row.parent_id).forEach(row => select.add(new Option(row.name, row.id)));
+            select.addEventListener("change", () => {
+                if (subcategorySelect) {
+                    const children = categoryRows.filter(row => row.parent_id === select.value);
+                    subcategorySelect.replaceChildren(new Option(children.length ? "Select Subcategory (optional)" : "No subcategories", ""));
+                    children.forEach(row => subcategorySelect.add(new Option(row.name, row.id)));
+                    subcategorySelect.disabled = children.length === 0;
+                    subcategorySelect.value = "";
+                }
+                updateJobTitleOptions();
+            });
+            subcategorySelect?.addEventListener("change", updateJobTitleOptions);
             updateJobTitleOptions();
         }
     }
 
     function updateJobTitleOptions() {
-        const categorySelect=document.getElementById("postJobCategory"), titleSelect=document.getElementById("jobTitle");
+        const categorySelect=document.getElementById("postJobCategory"), subcategorySelect=document.getElementById("postJobSubcategory"), titleSelect=document.getElementById("jobTitle");
         if(!categorySelect||!titleSelect)return;
-        const rows=jobTemplateRows.filter(row=>row.category_id===categorySelect.value);
+        const selectedCategory=subcategorySelect?.value||categorySelect.value;
+        const rows=jobTemplateRows.filter(row=>row.category_id===selectedCategory);
         titleSelect.replaceChildren(new Option(rows.length?"Select Job Title":"No active jobs in this category",""));
         rows.forEach(row=>titleSelect.add(new Option(row.title,row.id)));
         titleSelect.disabled=!rows.length;
