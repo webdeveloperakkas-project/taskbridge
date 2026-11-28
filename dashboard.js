@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let supabaseClient = null;
     let currentUser = null;
     let categoryRows = [];
+    let jobTemplateRows = [];
     let postedJobsCache = [];
     let postedSubmissionsCache = [];
     let postedJobsChannel = null;
@@ -1723,6 +1724,11 @@ document.addEventListener("DOMContentLoaded", function () {
             .eq("is_active", true).order("display_order", { ascending: true });
         if (error) throw error;
         categoryRows = data || [];
+        const { data: templates, error: templatesError } = await supabaseClient.from("job_templates")
+            .select("id,category_id,title,minimum_reward_usd,minimum_reward_bdt,duration_minutes")
+            .eq("is_active", true).order("display_order", { ascending: true }).order("title", { ascending: true });
+        if (templatesError) throw templatesError;
+        jobTemplateRows = templates || [];
         const select = document.getElementById("postJobCategory");
         if (select) {
             select.replaceChildren(new Option("Select Category", ""));
@@ -1733,87 +1739,26 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function updateJobTitleOptions() {
-        const categorySelect = document.getElementById("postJobCategory");
-        const titleSelect = document.getElementById("jobTitle");
-        if (!categorySelect || !titleSelect) return;
-
-        const selectedCategory = categoryRows.find(row => row.id === categorySelect.value);
-        titleSelect.replaceChildren();
-
-        if (!selectedCategory) {
-            titleSelect.add(new Option("Select a job category first", ""));
-            titleSelect.disabled = true;
-            return;
-        }
-
-        const categoryKey = String(selectedCategory.slug || selectedCategory.name || "")
-            .toLowerCase().replace(/[^a-z0-9]/g, "");
-
-        const titleOptionsByCategory = {
-            facebook: [
-                "Facebook Page Like",
-                "Facebook Page Follow",
-                "Facebook Post Like",
-                "Facebook Post Comment",
-                "Facebook Post Share",
-                "Facebook Page Review"
-            ],
-            youtube: [
-                "YouTube Video Like",
-                "YouTube Channel Subscribe",
-                "YouTube Video Comment",
-                "YouTube Video View"
-            ],
-            instagram: [
-                "Instagram Account Follow",
-                "Instagram Post Like",
-                "Instagram Post Comment",
-                "Instagram Reel View"
-            ],
-            tiktok: [
-                "TikTok Account Follow",
-                "TikTok Video Like",
-                "TikTok Video Comment",
-                "TikTok Video Share"
-            ],
-            twitter: [
-                "X Account Follow",
-                "X Post Like",
-                "X Post Repost",
-                "X Post Comment"
-            ],
-            x: [
-                "X Account Follow",
-                "X Post Like",
-                "X Post Repost",
-                "X Post Comment"
-            ],
-            website: [
-                "Website Visit",
-                "Website Sign Up",
-                "Email Submit",
-                "Website Feedback"
-            ],
-            other: [
-                "Other Task"
-            ]
-        };
-
-        const options = titleOptionsByCategory[categoryKey] ||
-            (categoryKey.includes("twitter") ? titleOptionsByCategory.twitter :
-            categoryKey.includes("website") ? titleOptionsByCategory.website :
-            categoryKey.includes("facebook") ? titleOptionsByCategory.facebook :
-            categoryKey.includes("youtube") ? titleOptionsByCategory.youtube :
-            categoryKey.includes("instagram") ? titleOptionsByCategory.instagram :
-            categoryKey.includes("tiktok") ? titleOptionsByCategory.tiktok :
-            categoryKey === "other" ? titleOptionsByCategory.other : []);
-
-        titleSelect.add(new Option("Select Job Title", ""));
-        options.forEach(title => titleSelect.add(new Option(title, title)));
-        titleSelect.disabled = options.length === 0;
-        if (!options.length) {
-            titleSelect.replaceChildren(new Option("No job titles available for this category", ""));
-        }
+        const categorySelect=document.getElementById("postJobCategory"), titleSelect=document.getElementById("jobTitle");
+        if(!categorySelect||!titleSelect)return;
+        const rows=jobTemplateRows.filter(row=>row.category_id===categorySelect.value);
+        titleSelect.replaceChildren(new Option(rows.length?"Select Job Title":"No active jobs in this category",""));
+        rows.forEach(row=>titleSelect.add(new Option(row.title,row.id)));
+        titleSelect.disabled=!rows.length;
+        titleSelect.onchange=applySelectedJobMinimum;
+        applySelectedJobMinimum();
+    }
+    function applySelectedJobMinimum() {
+        const titleSelect=document.getElementById("jobTitle"), reward=document.getElementById("workerReward");
+        const duration=document.getElementById("jobDuration"), hint=document.getElementById("minimumRewardHint");
+        const template=jobTemplateRows.find(row=>row.id===titleSelect?.value);
+        if(!template||!reward){if(hint)hint.textContent="Select a job title to see its minimum reward.";return;}
+        const currency=String(walletsById.get(activeWalletId)?.currency||"USD").toUpperCase();
+        const minimum=Number(currency==="BDT"?template.minimum_reward_bdt:template.minimum_reward_usd);
+        reward.min=minimum.toFixed(2);reward.dataset.minimumReward=minimum.toFixed(2);
+        if(!reward.value||Number(reward.value)<minimum)reward.value=minimum.toFixed(2);
+        if(duration&&duration.value==="5")duration.value=String(template.duration_minutes||5);
+        if(hint)hint.textContent="Minimum reward: "+formatWalletMoney(minimum,currency)+" per worker. You may increase it.";
     }
 
     function formatJobDuration(minutes) {
@@ -3094,17 +3039,22 @@ document.addEventListener("DOMContentLoaded", function () {
         const title = document.getElementById("jobTitle")?.value.trim();
         const description = document.getElementById("jobDescription")?.value.trim();
         const reward = Number(document.getElementById("workerReward")?.value);
+        const selectedTemplate = jobTemplateRows.find(row => row.id === document.getElementById("jobTitle")?.value);
+        const rewardCurrency = String(walletsById.get(activeWalletId)?.currency || "USD").toUpperCase();
+        const minimumReward = selectedTemplate ? Number(rewardCurrency === "BDT" ? selectedTemplate.minimum_reward_bdt : selectedTemplate.minimum_reward_usd) : 0;
         const slots = Number.parseInt(document.getElementById("workersRequired")?.value, 10);
         const duration = Number.parseInt(document.getElementById("jobDuration")?.value, 10);
         const buyerPaymentDays = Number.parseInt(document.getElementById("buyerPaymentDays")?.value, 10);
         const proofType = document.getElementById("proofType")?.value;
         const proofDetails = document.getElementById("proofInstructions")?.value.trim();
 
-        if (!categoryRows.some(c => c.id === categoryId) || !title || !description ||
-            !proofType || !Number.isFinite(reward) || reward <= 0 ||
+        if (!categoryRows.some(c => c.id === categoryId) || !selectedTemplate || !title || !description ||
+            !proofType || !Number.isFinite(reward) || reward < minimumReward ||
             !Number.isInteger(slots) || slots <= 0 || !Number.isInteger(duration) || duration <= 0 ||
             !Number.isInteger(buyerPaymentDays) || buyerPaymentDays < 1 || buyerPaymentDays > 15) {
-            showJobFormMessage("Please complete all required fields with valid values.", "error");
+            showJobFormMessage(selectedTemplate && reward < minimumReward
+                ? "The minimum reward for this job is " + formatWalletMoney(minimumReward, rewardCurrency) + ". You may increase it, but cannot lower it."
+                : "Please complete all required fields with valid values.", "error");
             return;
         }
         const proofRequirements = "Proof type: " + proofType +
